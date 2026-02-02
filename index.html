@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sequenza di Evacuazione</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 800px;
+            height: 550px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* PAGINA ISTRUZIONI */
+        #instructions-page {
+            padding: 30px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+        }
+
+        .instructions-header {
+            text-align: center;
+        }
+
+        .instructions-header h1 {
+            color: #667eea;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .instructions-header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+       .instructions-content {
+    background: #f8f9ff;
+    padding: 30px;
+    border-radius: 15px;
+    border-left: 5px solid #dc3545;
+    text-align: left; /* <--- AGGIUNGI QUESTA RIGA */
+}
+
+        .instructions-content h2 {
+            color: #333;
+            font-size: 18px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: left;
+        }
+
+        .instructions-content h2::before {
+            content: "⚡";
+            margin-right: 10px;
+            font-size: 22px;
+        }
+
+        .instructions-list {
+            list-style: none;
+            padding: 0;
+        }
+
+       .instructions-list li {
+    padding: 12px 0 12px 30px; /* padding-left per lo spazio della freccia */
+    color: #555;
+    font-size: 16px;
+    line-height: 1;
+    position: relative; /* per posizionare la freccia */
+    text-align: left;
+}
+
+       .instructions-list li::before {
+    content: "▶";
+    color: #dc3545;
+    font-weight: bold;
+    position: absolute; /* posizionamento assoluto */
+    left: 0;
+    top: 12px;
+}
+
+        .instructions-list li strong {
+            color:#dc3545;
+        }
+
+        .start-button {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 20px rgba(220, 53, 69, 0.4);
+            align-self: center;
+        }
+
+        .start-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(220, 53, 69, 0.6);
+        }
+
+        /* PAGINA GIOCO */
+        #game-page {
+            display: none;
+            padding: 20px;
+            height: 100%;
+            flex-direction: column;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .game-title {
+            flex: 1;
+        }
+
+        .game-title h1 {
+            color: #667eea;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .game-title p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-small {
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: bold;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .btn-restart-small {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .btn-restart-small:hover {
+            background: #ffb300;
+            transform: translateY(-2px);
+        }
+
+        .btn-close-small {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-close-small:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        /* STATUS BAR */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8f9ff;
+            padding: 8px 10px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+
+        .progress-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .step-counter {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .step-counter .current {
+            color: #667eea;
+            font-size: 18px;
+        }
+
+        .timer {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .timer-icon {
+            font-size: 24px;
+        }
+
+        .timer-value {
+            color: #28a745;
+            font-size: 24px;
+        }
+
+        .timer-value.warning {
+            color: #ffc107;
+        }
+
+        .timer-value.danger {
+            color: #dc3545;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+
+        /* GAME AREA */
+        .game-area {
+            flex: 1;
+            background: #f8f9ff;
+            border-radius: 15px;
+            padding: 10px;
+            overflow-y: auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            align-content: start;
+        }
+
+        /* STEP CARD */
+        .step-card {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 3px solid #ddd;
+            position: relative;
+            min-height: 55px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            background: #e9ecef;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: #6c757d;
+            flex-shrink: 0;
+        }
+
+        .step-text {
+            flex: 1;
+            font-size: 14px;
+            line-height: 1.2;
+            color: #333;
+        }
+
+        .step-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+            border-color: #667eea;
+        }
+
+        .step-card.clicked {
+            background: #d4edda;
+            border-color: #28a745;
+            cursor: default;
+            pointer-events: none;
+        }
+
+        .step-card.clicked .step-number {
+            background: #28a745;
+            color: white;
+        }
+
+        .step-card.clicked::after {
+            content: "✓";
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            color: #28a745;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .step-card.wrong {
+            animation: shake 0.5s;
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* MODALE ERRORE */
+        .error-modal {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .error-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            animation: modalPop 0.5s ease-out;
+        }
+
+        @keyframes modalPop {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .error-content h2 {
+            color: #dc3545;
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+
+        .error-content h2::before {
+            content: "❌";
+            display: block;
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .error-content p {
+            color: #666;
+            font-size: 18px;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .error-content .wrong-step {
+            background: #f8d7da;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 5px solid #dc3545;
+        }
+
+        .error-content .wrong-step p {
+            color: #721c24;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .error-continue {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .error-continue:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        /* MODALE COMPLETAMENTO */
+        .completion-modal {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .completion-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            animation: modalPop 0.5s ease-out;
+        }
+
+        .completion-content h2 {
+            color: #28a745;
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+
+        .completion-content h2::before {
+            content: "🎉";
+            display: block;
+            font-size: 64px;
+            margin-bottom: 10px;
+        }
+
+        .completion-content .time-result {
+            background: #d4edda;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border-left: 5px solid #28a745;
+        }
+
+        .completion-content .time-result p {
+            color: #155724;
+            font-size: 24px;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .completion-content .time-result p::before {
+            content: "⏱️ ";
+        }
+
+        .completion-content > p {
+            color: #666;
+            font-size: 18px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 15px 35px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+
+        .btn-restart {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .btn-restart:hover {
+            background: #ffb300;
+            transform: translateY(-2px);
+        }
+
+        .btn-close {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-close:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        /* Scrollbar */
+        .game-area::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .game-area::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .game-area::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- PAGINA ISTRUZIONI -->
+        <div id="instructions-page">
+            <div class="instructions-header">
+                <h1>⚡ Sequenza di Evacuazione</h1>
+                <p>Hanno attivato l'allarme di evacuazione!</p>
+            </div>
+
+            <div class="instructions-content">
+                <h2>Come si gioca</h2>
+                <ul class="instructions-list">
+                    <li>Senti suonare l'allarme Antincendio, cosa fai?</li>
+                    <li>Cliccare le <strong>11 azioni</strong> nell'ordine corretto durante un'evacuazione</li>
+                    <li><strong>ATTENZIONE: </strong> Se sbagli l'ordine, ricevi un feedback ma il gioco <strong> NON riparte</strong> automaticamente - devi usare il pulsante "Ricomincia"</li>
+                    <li>Il gioco è<strong> temporizzato</strong> - cerca di completarlo il più velocemente possibile!</li>
+                    <li>Le azioni già cliccate diventano verdi e non sono più cliccabili</li>
+                    <li><strong>Obiettivo: </strong>  Memorizzare la corretta sequenza di evacuazione</li>
+                </ul>
+            </div>
+
+            <button class="start-button" onclick="startGame()">▶ Inizia la sfida</button>
+        </div>
+
+        <!-- PAGINA GIOCO -->
+        <div id="game-page">
+            <div class="game-header">
+                <div class="game-title">
+                    <h1>⚡ Sequenza di Evacuazione</h1>
+                    <p>Clicca nell'ordine corretto!</p>
+                </div>
+                <div class="header-buttons">
+                    <button class="btn-small btn-restart-small" onclick="restartGame()">🔄 Ricomincia</button>
+                    <button class="btn-small btn-close-small" onclick="window.close()">← Torna al corso</button>
+                </div>
+            </div>
+
+            <div class="status-bar">
+                <div class="progress-info">
+                    <div class="step-counter">
+                        Passo: <span class="current" id="current-step">1</span>/11
+                    </div>
+                </div>
+                <div class="timer">
+                    <span class="timer-icon">⏱️</span>
+                    <span class="timer-value" id="timer">0</span>s
+                </div>
+            </div>
+
+            <div class="game-area" id="game-area">
+                <!-- Le card verranno generate da JavaScript -->
+            </div>
+        </div>
+
+      
+        <!-- MODALE COMPLETAMENTO -->
+        <div class="completion-modal" id="completion-modal">
+            <div class="completion-content">
+                <h2>Perfetto!</h2>
+                <div class="time-result">
+                    <p id="final-time">Tempo: 0s</p>
+                </div>
+                <p>Hai completato la sequenza di evacuazione nell'ordine corretto!<br><br>
+                Ora sai esattamente cosa fare quando suona l'allarme.<br>
+                In emergenza, ogni secondo conta!</p>
+                <div class="modal-buttons">
+                    <button class="btn btn-restart" onclick="restartGame()">🔄 Gioca ancora</button>
+                    <button class="btn btn-close" onclick="window.close()">← Torna al corso</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DATI DEL GIOCO
+        const evacuationSteps = [
+    
+    { id: 1, order: 1, text: "Interrompi immediatamente la lezione" },
+    { id: 2, order: 2, text: "Mantieni la calma e tranquillizza gli studenti" },
+    { id: 3, order: 3, text: "Dai istruzioni agli aprifila e chiudifila" },
+    { id: 4, order: 4, text: "Fai lasciare zaini e giacche agli studenti" },
+    { id: 5, order: 5, text: "Prendi il registro di classe" },
+    { id: 6, order: 6, text: "Guida la classe verso l'uscita assegnata seguendo l'aprifila" },
+    { id: 7, order: 7, text: "Chiudi la porta dell'aula" },
+    { id: 8, order: 8, text: "Segui il percorso di fuga segnalato" },
+    { id: 9, order: 9, text: "Raggiungi il punto di raccolta esterno" },
+    { id: 10, order: 10, text: "Effettua l'appello nominativo con il registro" },
+    { id: 11, order: 11, text: "Segnala eventuali assenti al coordinatore dell'emergenza" }
+];
+        let currentStep = 1;
+        let timerSeconds = 0;
+        let timerInterval = null;
+        let gameActive = false;
+
+        function startGame() {
+            document.getElementById('instructions-page').style.display = 'none';
+            document.getElementById('game-page').style.display = 'flex';
+            initGame();
+        }
+
+        function initGame() {
+            currentStep = 1;
+            timerSeconds = 0;
+            gameActive = true;
+            
+            document.getElementById('current-step').textContent = '1';
+            document.getElementById('timer').textContent = '0';
+            document.getElementById('timer').className = 'timer-value';
+
+            // Genera le card mescolate
+            const gameArea = document.getElementById('game-area');
+            gameArea.innerHTML = '';
+
+            // Mescola gli step
+            const shuffledSteps = [...evacuationSteps].sort(() => Math.random() - 0.5);
+
+            shuffledSteps.forEach(step => {
+                const card = document.createElement('div');
+                card.className = 'step-card';
+                card.dataset.order = step.order;
+                card.dataset.id = step.id;
+
+                card.innerHTML = `
+                    
+                    <div class="step-text">${step.text}</div>
+                `;
+
+                card.addEventListener('click', () => handleStepClick(card, step.order));
+                
+                gameArea.appendChild(card);
+            });
+
+            // Avvia timer
+            clearInterval(timerInterval);
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+
+       function handleStepClick(card, stepOrder) {
+    if (!gameActive) return;
+    if (card.classList.contains('clicked')) return;
+
+    if (stepOrder === currentStep) {
+        // RISPOSTA CORRETTA
+        card.classList.add('clicked');
+        currentStep++;
+        document.getElementById('current-step').textContent = currentStep;
+
+        // Verifica completamento
+        if (currentStep > 11) {
+            completeGame();
+        }
+    } else {
+        // RISPOSTA ERRATA - solo animazione rossa
+        card.classList.add('wrong');
+        
+        setTimeout(() => {
+            card.classList.remove('wrong');
+        }, 500);
+        
+        // Il gioco continua, nessun popup, timer continua
+    }
+}
+
+        function updateTimer() {
+            if (!gameActive) return;
+            
+            timerSeconds++;
+            const timerElement = document.getElementById('timer');
+            timerElement.textContent = timerSeconds;
+
+            // Cambia colore timer
+            if (timerSeconds > 60) {
+                timerElement.className = 'timer-value danger';
+            } else if (timerSeconds > 30) {
+                timerElement.className = 'timer-value warning';
+            }
+        }
+
+        
+
+        function completeGame() {
+            gameActive = false;
+            clearInterval(timerInterval);
+            document.getElementById('final-time').textContent = `Tempo: ${timerSeconds}s`;
+            setTimeout(() => {
+                document.getElementById('completion-modal').style.display = 'flex';
+            }, 500);
+        }
+
+        function restartGame() {
+             document.getElementById('completion-modal').style.display = 'none';
+            initGame();
+        }
+    </script>
+</body>
+</html>
